@@ -107,7 +107,7 @@ body.en .rte,body.en .ta-list{font-family:'Times New Roman',serif;direction:ltr;
 body.dark .pv-wrap{background:#22373c}
 .pv-box{position:relative;overflow:hidden;margin:0 auto}
 .pv-box .paper{position:absolute;top:0;right:0;transform-origin:top right}
-.zoombar{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.zoombar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
 .pill{border:0;background:var(--card);color:var(--teal);font-weight:700;border-radius:20px;padding:8px 16px;box-shadow:var(--sh);font-size:13px;display:inline-flex;gap:6px;align-items:center}
 .sizes{margin-top:10px}
 .srow{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)}
@@ -181,6 +181,22 @@ body.dark .pv-wrap{background:#22373c}
 .paper mark,.paper [style*="background"]{padding:0 2px;border-radius:2px}
 .paper .opt{font-size:.8em;color:#444;font-weight:400}
 
+/* page frames */
+.paper{position:relative}
+.paper.framed{padding:52px 58px 48px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pfr{position:absolute;left:0;width:794px;height:1123px;pointer-events:none;z-index:2}
+.pfr svg{width:100%;height:100%;display:block}
+.frgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.frit{border:2px solid var(--line);background:#fff;border-radius:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch}
+.frit.on{border-color:var(--teal);box-shadow:0 0 0 3px rgba(23,112,122,.35)}
+.frit .th{height:78px;background:#fff;position:relative}
+.frit .th svg{width:100%;height:100%;display:block}
+.frit .th .none{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:30px}
+.frit b{font-size:12px;padding:5px 2px;background:var(--teal-l);color:var(--teal)}
+body.dark .frit b{color:#fff}
+.frcols{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 4px}
+.frcols button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.frcols button.on{box-shadow:0 0 0 3px var(--teal)}
 #printArea{display:none}
 @page{size:A4;margin:0}
 @media print{
@@ -262,6 +278,7 @@ body.dark .pv-wrap{background:#22373c}
       <div class="pv-wrap"><div class="pv-box" id="pvBox"><div class="paper" id="paper"></div></div></div>
       <div class="zoombar">
         <button class="pill" id="btnSizes">حجم الخط والمباعدة ⇄</button>
+        <button class="pill" id="btnFrame">🖼️ إطار الورقة</button>
         <button class="pill" id="btnPrint2">🖨️ PDF</button>
         <button class="pill" id="btnWord" style="background:#2b579a;color:#fff">📄 Word</button>
       </div>
@@ -697,10 +714,12 @@ function fitAuto(p) {
 }
 function renderPaper() {
   const p = $('#paper');
-  p.className = 'paper' + (isEn() ? ' en' : '');
+  p.className = 'paper' + (isEn() ? ' en' : '') + (framed() ? ' framed' : '');
   p.innerHTML = paperHTML();
   p._fit = null;
+  p.style.minHeight = '';
   fitAuto(p);
+  addFrameOverlays(p);
   const box = $('#pvBox'), w = box.parentElement.clientWidth - 16, sc = w / 794;
   p.style.transform = `scale(${sc})`;
   box.style.width = w + 'px'; box.style.height = (p.offsetHeight * sc) + 'px';
@@ -740,13 +759,101 @@ function renderSizePanel() {
 }
 $('#btnSizes').onclick = () => { const P = $('#sizePanel'); P.hidden = !P.hidden; if (!P.hidden) { renderSizePanel(); P.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } };
 
+
+/* =================== page frames =================== */
+const FRAMES = [
+  {id: 'none',    ar: 'بدون إطار',     en: 'None'},
+  {id: 'thin',    ar: 'خط رفيع',       en: 'Thin line'},
+  {id: 'double',  ar: 'خط مزدوج',      en: 'Double'},
+  {id: 'classic', ar: 'كلاسيكي',       en: 'Classic'},
+  {id: 'round',   ar: 'زوايا دائرية',  en: 'Rounded'},
+  {id: 'dashed',  ar: 'متقطع',         en: 'Dashed'},
+  {id: 'dotted',  ar: 'منقّط',         en: 'Dotted'},
+  {id: 'beads',   ar: 'خرز',           en: 'Beads'},
+  {id: 'corners', ar: 'زوايا مزخرفة',  en: 'Ornate corners'},
+  {id: 'islamic', ar: 'زخرفة إسلامية', en: 'Islamic pattern'},
+  {id: 'rope',    ar: 'حبل مجدول',     en: 'Rope'},
+  {id: 'band',    ar: 'شريط عريض',     en: 'Wide band'}
+];
+const FR_COLS = ['#000000', '#1a237e', '#0e5e66', '#1b5e20', '#7b1e1e', '#b8860b', '#4a148c', '#c2185b'];
+const FR = () => S.frame && S.frame.id ? S.frame : {id: 'none', color: '#000000'};
+const framed = () => FR().id !== 'none';
+let frSeq = 0;
+function frameSVG(id, c, vb) {
+  const W = 794, H = 1123, m = 16, u = 'f' + (++frSeq);
+  const R = (d, sw, x = '') => `<rect x="${d}" y="${d}" width="${W - 2 * d}" height="${H - 2 * d}" fill="none" stroke="${c}" stroke-width="${sw}" ${x}/>`;
+  let g = '', defs = '';
+  switch (id) {
+    case 'thin': g = R(m + 2, 2); break;
+    case 'double': g = R(m, 2.2) + R(m + 7, 1.2); break;
+    case 'classic': g = R(m + 2, 5) + R(m + 11, 1.4); break;
+    case 'round': g = R(m, 2.4, 'rx="24"') + R(m + 8, 1.1, 'rx="17"'); break;
+    case 'dashed': g = R(m + 2, 2.2, 'stroke-dasharray="14 7"') + R(m + 9, .9); break;
+    case 'dotted': g = R(m + 2, 3.4, 'stroke-dasharray="0 9" stroke-linecap="round"') + R(m + 10, .9); break;
+    case 'beads': g = R(m, 1.1) + R(m + 7, 6.5, 'stroke-dasharray="0 13" stroke-linecap="round"') + R(m + 14, 1.1); break;
+    case 'corners': {
+      const P = m + 4;
+      const orn = `<g fill="none" stroke="${c}" stroke-width="1.5">
+        <path d="M${P + 12} ${P + 9} C${P + 28} ${P + 30} ${P + 50} ${P + 4} ${P + 74} ${P + 14}"/>
+        <path d="M${P + 9} ${P + 12} C${P + 30} ${P + 28} ${P + 4} ${P + 50} ${P + 14} ${P + 74}"/>
+        <path d="M${P + 26} ${P + 9} A17 17 0 0 1 ${P + 9} ${P + 26}"/>
+        <circle cx="${P}" cy="${P}" r="11" fill="#fff" stroke-width="1.8"/>
+        <circle cx="${P + 74}" cy="${P + 14}" r="2.6" fill="${c}"/><circle cx="${P + 14}" cy="${P + 74}" r="2.6" fill="${c}"/>
+        <path d="M${P} ${P - 6} L${P + 6} ${P} L${P} ${P + 6} L${P - 6} ${P}Z" fill="${c}"/></g>`;
+      g = R(P, 1.8) + R(P + 6, .9) +
+        `<g>${orn}</g><g transform="translate(${W} 0) scale(-1 1)">${orn}</g><g transform="translate(0 ${H}) scale(1 -1)">${orn}</g><g transform="translate(${W} ${H}) scale(-1 -1)">${orn}</g>`;
+      break;
+    }
+    case 'islamic':
+      defs = `<pattern id="${u}" x="${m}" y="${m}" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect x="4" y="4" width="8" height="8" fill="${c}"/><rect x="4" y="4" width="8" height="8" fill="${c}" transform="rotate(45 8 8)"/>
+        <circle cx="8" cy="8" r="2" fill="#fff"/><circle cx="0" cy="0" r="1.4" fill="${c}"/><circle cx="16" cy="0" r="1.4" fill="${c}"/><circle cx="0" cy="16" r="1.4" fill="${c}"/><circle cx="16" cy="16" r="1.4" fill="${c}"/></pattern>`;
+      g = R(m + 8, 16, `stroke="url(#${u})"`).replace(`stroke="${c}" `, '') + R(m - 1, 1.3) + R(m + 17, 1.3) + R(m + 22, .8);
+      break;
+    case 'rope':
+      defs = `<pattern id="${u}" x="${m}" y="${m}" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-2 9 L9 -2 M-2 2 L2 -2 M5 9 L9 5" stroke="${c}" stroke-width="2.4"/></pattern>`;
+      g = R(m + 6, 10, `stroke="url(#${u})"`).replace(`stroke="${c}" `, '') + R(m, 1.3) + R(m + 12, 1.3);
+      break;
+    case 'band': g = R(m + 5, 10) + R(m + 16, 1.4) + R(m - 1, .8); break;
+    default: return '';
+  }
+  const view = vb || `0 0 ${W} ${H}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" preserveAspectRatio="${vb ? 'xMinYMin slice' : 'none'}">${defs ? '<defs>' + defs + '</defs>' : ''}${g}</svg>`;
+}
+function addFrameOverlays(p, ph = PAGE_H) {
+  p.querySelectorAll('.pfr').forEach(e => e.remove());
+  if (!framed()) return;
+  const pages = Math.max(1, Math.ceil((p.scrollHeight - 4) / ph));
+  p.style.minHeight = (pages * ph - 1) + 'px';
+  const f = FR();
+  for (let i = 0; i < pages; i++) {
+    const d = document.createElement('div');
+    d.className = 'pfr'; d.style.top = (i * ph) + 'px'; d.style.height = ph + 'px';
+    d.innerHTML = frameSVG(f.id, f.color);
+    p.appendChild(d);
+  }
+}
+function openFrames() {
+  const f = FR();
+  openSheet(`<h3>${T('إطار الورقة', 'Page frame')}<button class="ib" style="background:var(--teal)" onclick="closeSheet()">✕</button></h3>
+    <div class="frgrid">${FRAMES.map(x => `<button class="frit ${f.id === x.id ? 'on' : ''}" data-fr="${x.id}"><div class="th">${x.id === 'none' ? '<span class="none">⌀</span>' : frameSVG(x.id, f.color, '0 0 200 140')}</div><b>${isEn() ? x.en : x.ar}</b></button>`).join('')}</div>
+    <div class="fl">${T('لون الإطار', 'Frame colour')}</div>
+    <div class="frcols">${FR_COLS.map(c => `<button class="${f.color === c ? 'on' : ''}" data-fc="${c}" style="background:${c}"></button>`).join('')}</div>
+    <div class="mini" style="text-align:center;margin-top:10px">${T('الإطار يطلع بالمعاينة والطباعة وملف Word', 'Shown in preview, print and Word')}</div>`);
+  $$('#sheet [data-fr]').forEach(b => b.onclick = () => { S.frame = {id: b.dataset.fr, color: FR().color}; commit(true); renderPaper(); openFrames(); });
+  $$('#sheet [data-fc]').forEach(b => b.onclick = () => { S.frame = {id: FR().id === 'none' ? 'double' : FR().id, color: b.dataset.fc}; commit(true); renderPaper(); openFrames(); });
+}
+$('#btnFrame').onclick = openFrames;
+
 /* =================== print =================== */
 function doPrint() {
   const pa = $('#printArea');
-  pa.innerHTML = `<div class="paper${isEn() ? ' en' : ''}">${paperHTML()}</div>`;
+  pa.innerHTML = `<div class="paper${isEn() ? ' en' : ''}${framed() ? ' framed' : ''}">${paperHTML()}</div>` +
+'';
   const p = pa.firstChild;
   pa.style.display = 'block'; pa.style.position = 'absolute'; pa.style.visibility = 'hidden'; pa.style.left = '-9999px';
   fitAuto(p);
+  addFrameOverlays(p, 1122.5);
   pa.removeAttribute('style');
   document.title = (S.info.title || 'exam') + ' - ' + (S.info.subject || '');
   setTimeout(() => { window.print(); document.title = 'الفنان للأسئلة'; }, 150);
@@ -786,7 +893,8 @@ function hexCol(c) {
   if (m.length >= 4 && +m[3] === 0) return null;
   return m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
-const PG_W = 11906, PG_H = 16838, MAR = 720, CW = PG_W - 2 * MAR;
+const PG_W = 11906, PG_H = 16838;
+let MAR = 720, CW = PG_W - 2 * MAR;
 const hpt = px => Math.round(px * 0.75 * 2);
 
 function wRun(text, o) {
@@ -843,8 +951,18 @@ function wTable(rows, widths, indent) {
 }
 function imgSize(src) { return new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.onerror = () => r([1, 1]); i.src = src; }); }
 
+const WFR = {thin: ['single', 12], double: ['double', 6], classic: ['thickThinSmallGap', 24], round: ['double', 6], dashed: ['dashed', 12],
+  dotted: ['dotted', 18], beads: ['basicBlackDots', 10, 1], corners: ['thinThickThinMediumGap', 12], islamic: ['celticKnotwork', 14, 1],
+  rope: ['twistedLines1', 14, 1], band: ['thickThinMediumGap', 36]};
+function wPgBorders() {
+  if (!framed()) return '';
+  const [val, sz] = WFR[FR().id] || WFR.double, col = FR().color.replace('#', '').toUpperCase();
+  const side = s => `<w:${s} w:val="${val}" w:sz="${sz}" w:space="18" w:color="${col}"/>`;
+  return `<w:pgBorders w:offsetFrom="page">${side('top')}${side('left')}${side('bottom')}${side('right')}</w:pgBorders>`;
+}
 async function buildDocx() {
   const z = S.sizes, base = +z.base, I = S.info;
+  MAR = framed() ? 1060 : 720; CW = PG_W - 2 * MAR;
   const SZ = {h: hpt(z.per ? z.h : base - 2), q: hpt(z.per ? z.q : base), b: hpt(z.per ? z.b : base), m: hpt(z.per ? z.m : base - 2)};
   let logoXml = '', logoBytes = null;
   if (S.logo) {
@@ -906,7 +1024,7 @@ async function buildDocx() {
     const w3 = Math.round(CW / 3);
     body += wPara('', {after: 0, line: 200}) + wTable([[cellP(I.teacher, 'start'), cellP(I.wishes, 'center'), cellP(I.committee, 'end')]], [w3, w3, CW - 2 * w3]);
   }
-  const sect = `<w:sectPr><w:pgSz w:w="${PG_W}" w:h="${PG_H}"/><w:pgMar w:top="680" w:right="${MAR}" w:bottom="680" w:left="${MAR}" w:header="0" w:footer="0" w:gutter="0"/>${isEn() ? '' : '<w:bidi/>'}</w:sectPr>`;
+  const sect = `<w:sectPr><w:pgSz w:w="${PG_W}" w:h="${PG_H}"/><w:pgMar w:top="${framed() ? 1000 : 680}" w:right="${MAR}" w:bottom="${framed() ? 960 : 680}" w:left="${MAR}" w:header="0" w:footer="0" w:gutter="0"/>${wPgBorders()}${isEn() ? '' : '<w:bidi/>'}</w:sectPr>`;
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}${sect}</w:body></w:document>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Simplified Arabic" w:eastAsia="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="${isEn() ? 'en-US' : 'ar-IQ'}" w:bidi="ar-IQ"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
   const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
