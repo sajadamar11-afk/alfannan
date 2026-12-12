@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>الفنان للأسئلة</title>
+<meta name="theme-color" content="#0e4852">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الفنان للأسئلة">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#17707a; --teal-d:#0e4852; --teal-l:#e3f0f1; --green:#1f8a4c;
+  --bg:#eef4f5; --card:#ffffff; --line:#cfdfe2; --txt:#18343a; --mut:#6b8489;
+  --sh:0 2px 10px rgba(14,72,82,.10);
+}
+body.dark{
+  --bg:#0d1d21; --card:#15292e; --line:#28444a; --txt:#e4f0f1; --mut:#8fa9ad; --teal-l:#1b3940;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--txt)}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+
+/* ===== top bar ===== */
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--teal-d),#155e68);padding:calc(env(safe-area-inset-top) + 8px) 10px 10px;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.tb{display:flex;gap:4px;align-items:center}
+.tbtn{flex:0 0 auto;border:0;border-radius:12px;background:rgba(255,255,255,.10);color:#fff;min-width:38px;height:42px;padding:0 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;line-height:1.1;gap:2px}
+.tbtn svg{width:17px;height:17px}
+.tbtn.on{background:rgba(255,255,255,.28)}
+.tbtn.install{background:#f3c623;color:#3a2a00;font-weight:700}
+.brand{flex:1;display:flex;align-items:center;gap:6px;color:#fff;min-width:0}
+.brand .logo{width:34px;height:34px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
+.brand .logo img{width:30px;height:30px;border-radius:9px}
+.brand small{display:block}.brand b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tab{flex:1;border:1.5px solid transparent;background:var(--card);color:var(--teal);border-radius:16px;padding:8px 6px;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;box-shadow:var(--sh)}
+.tab svg{width:18px;height:18px;flex:0 0 auto}
+.tab.on{background:var(--teal);color:#fff;border-color:rgba(255,255,255,.4);position:relative}
+.tab.on:after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--teal);border-bottom:0}
+
+/* ===== content ===== */
+main{flex:1;padding:12px 12px 110px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--sh);margin-bottom:12px}
+.fl{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10px 2px 4px}
+.fi{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;outline:none;text-align:center}
+.fi:focus{border-color:var(--teal)}
+textarea.fi{resize:vertical;min-height:84px;line-height:1.9}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .fl{margin-top:6px}
+
+/* questions */
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-width:72px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:0;overflow:hidden;text-align:center}
+.chip .c1{display:block;background:var(--teal);color:#fff;font-weight:700;font-size:13px;padding:5px 8px}
+.chip .c2{display:block;font-size:11px;color:var(--mut);padding:4px 8px}
+.chip.on{border-color:var(--teal);box-shadow:0 0 0 2px rgba(23,112,122,.35)}
+.chip.on .c1{background:var(--teal-d)}
+.chip.add{border-style:dashed;color:var(--teal);font-weight:700;display:grid;place-items:center;min-width:60px;padding:8px}
+.chip.opt .c1:after{content:" ★";color:#f3c623}
+.bchip{min-width:56px}
+.bchip .c1{background:#2c8790}
+
+.ed{border-radius:16px;overflow:hidden;box-shadow:var(--sh);background:var(--teal-l);margin-bottom:12px}
+.edh{background:var(--teal);color:#fff;display:flex;align-items:center;gap:4px;padding:8px 10px}
+.edh .t{font-weight:800;font-size:15px;flex:1}
+.ib{border:0;background:rgba(255,255,255,.14);color:#fff;width:32px;height:30px;border-radius:9px;font-size:14px;display:grid;place-items:center}
+.ib:disabled{opacity:.35}
+.ib.on{background:#f3c623;color:#3a2a00}
+.edb{padding:10px}
+.r{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sel{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 10px;outline:none;font-weight:700}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.step button{border:0;background:transparent;width:32px;height:38px;font-size:18px;color:var(--teal)}
+.step input{width:46px;border:0;text-align:center;background:transparent;font-weight:700;outline:none}
+.step span{font-size:11px;color:var(--mut);padding:0 4px}
+.rte{min-height:60px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;outline:none;font-family:'Amiri',serif;font-size:17px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.rte:focus{border-color:var(--teal)}
+.rte:empty:before{content:attr(data-ph);color:var(--mut)}
+body.en .rte,body.en .ta-list{font-family:'Times New Roman',serif;direction:ltr;text-align:left}
+.rtebar{display:flex;gap:6px;margin:6px 0 8px;flex-wrap:wrap;align-items:center}
+.rb{border:1.5px solid var(--line);background:var(--card);color:var(--txt);height:32px;min-width:34px;border-radius:9px;font-weight:700}
+.sw{width:26px;height:26px;border-radius:7px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.ta-list{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;min-height:96px;line-height:1.8;outline:none;font-family:'Amiri',serif;font-size:16px}
+.mini{font-size:11px;color:var(--mut);margin:4px 2px}
+.btns{display:flex;gap:10px;margin-top:10px}
+.bt{flex:1;border:0;border-radius:12px;height:44px;font-weight:800;font-size:15px}
+.bt.g{background:var(--green);color:#fff}
+.bt.w{background:var(--card);color:var(--teal);border:1.5px solid var(--line)}
+.bt.t{background:var(--teal);color:#fff}
+.bt.r{background:#c0392b;color:#fff}
+
+/* paper preview */
+.pv-wrap{background:#c9d6d9;border-radius:14px;padding:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+body.dark .pv-wrap{background:#22373c}
+.pv-box{position:relative;overflow:hidden;margin:0 auto}
+.pv-box .paper{position:absolute;top:0;right:0;transform-origin:top right}
+.zoombar{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.pill{border:0;background:var(--card);color:var(--teal);font-weight:700;border-radius:20px;padding:8px 16px;box-shadow:var(--sh);font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.sizes{margin-top:10px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow b{font-size:14px}
+.tg{width:48px;height:28px;border-radius:20px;background:#c5d3d6;position:relative;border:0;transition:.2s}
+.tg:after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg.on{background:var(--teal)}
+.tg.on:after{right:23px}
+.lnk{border:0;background:none;color:var(--teal);font-weight:700}
+
+/* bottom nav */
+.bn{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);box-shadow:0 -2px 14px rgba(0,0,0,.08);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
+.bn-in{max-width:560px;margin:0 auto;display:flex;justify-content:space-around}
+.bnb{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;padding:4px 14px;border-radius:12px}
+.bnb svg{width:22px;height:22px}
+.bnb.main{background:var(--teal);color:#fff;padding:6px 22px}
+
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(5,25,30,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.mask.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:86vh;overflow:auto;animation:up .2s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet h3{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.list-it{display:flex;align-items:center;gap:8px;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
+.list-it .n{flex:1;min-width:0}
+.list-it .n b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-it .n small{color:var(--mut)}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#123b42;color:#fff;padding:10px 18px;border-radius:24px;z-index:80;font-weight:700;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.ios-steps li{margin:8px 0;line-height:1.8}
+
+/* ===== PAPER (A4 @96dpi = 794 x 1123) ===== */
+.paper{width:794px;min-height:1123px;background:#fff;color:#000;padding:34px 40px 30px;font-family:'Amiri','Times New Roman',serif;direction:rtl;line-height:var(--lh,1.5);
+  --fh:15px;--fq:17px;--fb:17px;--fm:15px;--k:1}
+.paper.en{direction:ltr;font-family:'Times New Roman','Amiri',serif}
+.pv-box .paper{background-image:repeating-linear-gradient(to bottom,transparent 0 1120px,#e74c3c 1120px 1123px);background-color:#fff}
+.ph{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;font-size:calc(var(--fh)*var(--k));font-weight:700;line-height:1.55}
+.ph .c{text-align:center}
+.ph .r1{text-align:right}
+.ph .l1{text-align:right;justify-self:end}
+.paper.en .ph .r1{text-align:left}
+.paper.en .ph .l1{text-align:left;justify-self:end}
+.ph .bsm{font-size:calc(var(--fh)*var(--k)*1.1)}
+.ph .ttl{font-size:calc(var(--fh)*var(--k)*1.08)}
+.plogo{max-height:60px;max-width:90px;display:block;margin:0 auto 2px}
+.pnote{text-align:center;color:#6a1b9a;font-weight:700;font-size:calc(var(--fh)*var(--k)*.95);margin:8px 0 4px;text-decoration:underline;text-underline-offset:4px}
+.pname{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:calc(var(--fh)*var(--k));margin:6px 0 2px}
+.pname span{flex:1}
+.phr{border:0;border-top:2px solid #000;margin:6px 0 8px}
+.pq{margin:0 0 calc(8px*var(--lh));padding-bottom:calc(6px*var(--lh));border-bottom:1px dashed #999}
+.pq:last-of-type{border-bottom:0}
+.pqh{display:flex;gap:10px;align-items:baseline;font-size:calc(var(--fq)*var(--k));font-weight:700}
+.pqh .tx{flex:1}
+.pqh .mk,.pbh .mk{white-space:nowrap;font-size:calc(var(--fm)*var(--k));font-weight:700}
+.pb{margin:calc(3px*var(--lh)) 0;break-inside:avoid;padding-inline-start:14px}
+.pbh{display:flex;gap:8px;align-items:baseline;font-size:calc(var(--fb)*var(--k))}
+.pbh .tx{flex:1}
+.pbh .lb{font-weight:700}
+.pbody{font-size:calc(var(--fb)*var(--k));padding-inline-start:14px}
+.plines div{border-bottom:1.5px dotted #555;height:calc(var(--fb)*var(--k)*var(--lh)*1.25)}
+.pmatch{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;margin:4px 0;max-width:520px}
+.pmatch .hd{font-weight:700;text-decoration:underline}
+.pmatch .it:before{content:"●";font-size:.6em;margin-inline-end:8px;vertical-align:middle}
+.paper .pmatch .it.b1:before{content:none}
+.paper .pmatch .it.b1:after{content:"●";font-size:.6em;margin-inline-start:8px;vertical-align:middle}
+.ptf{display:flex;justify-content:space-between;gap:10px}
+.pmcq{display:inline}
+.pfoot{display:flex;justify-content:space-between;align-items:end;margin-top:14px;font-weight:700;font-size:calc(var(--fh)*var(--k))}
+.pfoot .w{text-align:center;flex:1}
+.paper mark,.paper [style*="background"]{padding:0 2px;border-radius:2px}
+.paper .opt{font-size:.8em;color:#444;font-weight:400}
+
+#printArea{display:none}
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff}
+  .app,.bn,.mask,.toast{display:none!important}
+  #printArea{display:block}
+  #printArea .paper{min-height:auto;box-shadow:none;background-image:none}
+  .pq,.pb{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="tb">
+      <div class="brand"><div class="logo"><img src="icon-192.png" alt=""></div><div style="min-width:0;line-height:1.25"><b id="brandT" style="display:block;font-size:12.5px;white-space:normal;line-height:1.2">الفنان للأسئلة</b><small style="font-size:9.5px;opacity:.85;overflow:hidden;line-height:1.3">تصميم: سجاد الزويني</small></div></div>
+      <button class="tbtn install" id="btnInstall" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>تثبيت</button>
+      <button class="tbtn" id="btnLang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span id="langLbl">English</span></button>
+      <button class="tbtn" id="btnTheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>الثيم</button>
+      <button class="tbtn" id="btnUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>تراجع</button>
+      <button class="tbtn" id="btnShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>مشاركة</button>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>معلومات<br>الامتحان</span></button>
+      <button class="tab" data-v="qs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>الأسئلة<br>والفروع</span></button>
+      <button class="tab" data-v="paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>الورقة</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- INFO -->
+    <section class="view on" id="v-info">
+      <div class="card">
+        <label class="fl">اسم المؤسسة (كل سطر بسطر)</label>
+        <textarea class="fi" data-k="inst" rows="3"></textarea>
+        <label class="fl">اسم المدرسة</label>
+        <input class="fi" data-k="school" placeholder="مثال: إعدادية الشهيد علي جميل الحلفي">
+        <label class="fl">عنوان الامتحان</label>
+        <input class="fi" data-k="title">
+        <div class="row2">
+          <div><label class="fl">الصف / المرحلة</label><input class="fi" data-k="grade"></div>
+          <div><label class="fl">المادة</label><input class="fi" data-k="subject"></div>
+          <div><label class="fl">العام الدراسي</label><input class="fi" data-k="year"></div>
+          <div><label class="fl">التاريخ</label><input class="fi" data-k="date" type="date"></div>
+          <div><label class="fl">الزمن</label><input class="fi" data-k="time"></div>
+          <div><label class="fl">الدور (اختياري)</label><input class="fi" data-k="round" placeholder="الأول"></div>
+        </div>
+        <label class="fl">مدرس أو معلم المادة</label>
+        <input class="fi" data-k="teacher" placeholder="مثال: مدرس المادة: أ. علي حسن">
+        <label class="fl">عضو اللجنة (اختياري)</label>
+        <input class="fi" data-k="committee" placeholder="مثال: عضو اللجنة: أ. حسن كاظم">
+        <label class="fl">التمنيات</label>
+        <input class="fi" data-k="wishes">
+        <label class="fl">ملاحظة (اختيارية)</label>
+        <textarea class="fi" data-k="note" rows="2"></textarea>
+        <label class="fl">شعار المدرسة (اختياري)</label>
+        <div class="r"><button class="bt w" id="btnLogo">اختيار صورة</button><button class="bt w" id="btnLogoDel" style="flex:0 0 90px">حذف</button></div>
+        <input type="file" id="logoFile" accept="image/*" hidden>
+        <div class="srow"><b>إظهار حقل الاسم والصف والشعبة</b><button class="tg" id="tgName"></button></div>
+      </div>
+    </section>
+
+    <!-- QUESTIONS -->
+    <section class="view" id="v-qs">
+      <div class="card">
+        <div class="qhead"><span id="qCount">الأسئلة</span><span id="qTotal"></span></div>
+        <div class="chips" id="qChips"></div>
+      </div>
+      <div class="card" id="bCard">
+        <div class="qhead"><span id="bTitle">فروع السؤال</span></div>
+        <div class="chips" id="bChips"></div>
+      </div>
+      <div class="ed" id="editor"></div>
+    </section>
+
+    <!-- PAPER -->
+    <section class="view" id="v-paper">
+      <div class="pv-wrap"><div class="pv-box" id="pvBox"><div class="paper" id="paper"></div></div></div>
+      <div class="zoombar">
+        <button class="pill" id="btnSizes">حجم الخط والمباعدة ⇄</button>
+        <button class="pill" id="btnPrint2">🖨️ PDF</button>
+        <button class="pill" id="btnWord" style="background:#2b579a;color:#fff">📄 Word</button>
+      </div>
+      <div class="card sizes" id="sizePanel" hidden></div>
+    </section>
+  </main>
+
+  <nav class="bn"><div class="bn-in">
+    <button class="bnb" id="nSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الضبط</button>
+    <button class="bnb main" id="nPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></svg>طباعة</button>
+    <button class="bnb" id="nSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>حفظ</button>
+  </div></nav>
+</div>
+
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* =================== helpers =================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const AR_D = '٠١٢٣٤٥٦٧٨٩';
+const arNum = n => String(n).replace(/\d/g, d => AR_D[d]);
+const AR_L = ['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل','م','ن'];
+const EN_L = 'ABCDEFGHIJKLMN'.split('');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1800); };
+
+const KINDS = {
+  branches: {ar:'بفروع', en:'Branches'},
+  essay:    {ar:'نص / مقالي', en:'Text / Essay'},
+  blank:    {ar:'أكمل الفراغ', en:'Fill in the blank'},
+  match:    {ar:'مزاوجة', en:'Matching'},
+  tf:       {ar:'صح / خطأ', en:'True / False'},
+  mcq:      {ar:'اختيار من متعدد', en:'Multiple choice'},
+  list:     {ar:'تعداد / نقاط', en:'List'}
+};
+
+/* only allow safe formatting tags inside rich text */
+function clean(html) {
+  const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+  const walk = (n) => {
+    [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) return;
+      if (c.nodeType !== 1) { c.remove(); return; }
+      const tag = c.tagName;
+      if (['B','STRONG','U','I','EM','SPAN','BR','DIV','P','MARK','FONT'].includes(tag)) {
+        const bg = c.style.backgroundColor, col = c.style.color, dec = c.style.textDecoration || c.style.textDecorationLine, fw = c.style.fontWeight;
+        [...c.attributes].forEach(a => c.removeAttribute(a.name));
+        const st = [];
+        if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') st.push('background-color:' + bg);
+        if (col && tag !== 'FONT') st.push('color:' + col);
+        if (dec && dec.includes('underline')) st.push('text-decoration:underline');
+        if (fw && (fw === 'bold' || +fw >= 600)) st.push('font-weight:bold');
+        if (st.length) c.setAttribute('style', st.join(';'));
+        walk(c);
+      } else {
+        c.replaceWith(document.createTextNode(c.textContent));
+      }
+    });
+  };
+  const root = doc.body.firstChild; walk(root);
+  return root.innerHTML;
+}
+
+/* =================== state =================== */
+const blk = (kind, text = '', marks = 0, extra = {}) => ({id: uid(), kind, text, marks, space: 0, a: '', b: '', ...extra});
+
+function sampleState() {
+  const q1 = blk('branches', 'اقرأ النصَّ الآتي ثم أجب عمّا يليه:<br>العِلمُ نورٌ يُضيءُ دُروبَ الحياة، وبهِ ترتقي الأُممُ وتتقدَّم، وقد حثَّنا دينُنا الحنيفُ على طلبِ العِلم، فالمُتعلِّمُ نافعٌ لنفسِه ولوطنِه، ومَن جدَّ وجد، ومَن زرعَ حصد.', 20);
+  q1.branches = [
+    blk('essay', 'ضعْ عنواناً مناسباً للنص.', 0, {space: 1}),
+    blk('essay', 'هاتِ من النص: مبتدأً وخبرَه، وفعلاً مضارعاً.', 0, {space: 1}),
+    blk('essay', 'ما ضدُّ كلمة <span style="background-color:#fff176">(نور)</span>؟ وما مفرد كلمة <span style="background-color:#fff176">(الأمم)</span>؟', 0, {space: 1})
+  ];
+  const q2 = blk('branches', 'اختر الإجابة الصحيحة مما بين القوسين:', 20);
+  q2.branches = [
+    blk('mcq', 'إعراب كلمة «الطالبُ» في جملة نجحَ الطالبُ:', 0, {a: 'فاعل مرفوع\nمبتدأ مرفوع\nخبر مرفوع'}),
+    blk('mcq', 'جمع كلمة «كتاب»:', 0, {a: 'كُتب\nكاتبون\nمكاتب'}),
+    blk('mcq', 'علامة نصب المفعول به في جملة «قرأتُ الكتابَ»:', 0, {a: 'الفتحة\nالضمة\nالكسرة'}),
+    blk('mcq', 'حرف الجزم من الحروف الآتية:', 0, {a: 'في\nلم\nلن'})
+  ];
+  const q3 = blk('blank', 'أكمل الفراغات الآتية بما يناسبها:', 20);
+  q3.a = 'الجملة التي تبدأ باسم تُسمّى جملة ................\n(كان) وأخواتها ترفع المبتدأ وتنصب ................\nعلامة رفع جمع المذكر السالم ................\n(إنّ) وأخواتها تنصب المبتدأ وترفع ................';
+  const q4 = blk('match', 'صِل كلَّ كلمةٍ في العمود (١) بضدّها في العمود (٢):', 20, {a: 'الصدق\nالشجاعة\nالكرم\nالأمانة', b: 'الجُبن\nالخيانة\nالكذب\nالبُخل'});
+  const q5 = blk('branches', '', 20);
+  q5.branches = [
+    blk('list', 'صحّح الأخطاء الإملائية التي تحتها خط:', 0, {a: 'ذهبتُ إلى المدرسه مبكراً.\nصلّيتُ الظهرَ في المسجد.'}),
+    blk('essay', '<span style="background-color:#fff176">اكتب موضوعاً تعبيرياً</span> لا يقلّ عن خمسة أسطر عن <u>(حبّ الوطن)</u>.', 0, {space: 5})
+  ];
+  return {
+    v: 1, lang: 'ar', showName: true, logo: '',
+    info: {
+      inst: 'جمهورية العراق\nوزارة التربية\nالمديرية العامة للتربية في البصرة',
+      school: 'إعدادية الشهيد علي جميل الحلفي', title: 'الامتحان الشهري الأول', grade: 'الرابع الأدبي', subject: 'اللغة العربية',
+      year: '2026 - 2027', date: new Date().toISOString().slice(0, 10), time: 'ساعة واحدة', round: '',
+      teacher: '', committee: '', wishes: 'مع تمنياتنا لكم بالنجاح والتوفيق',
+      note: 'ملاحظة: الإجابة عن جميع الأسئلة إلزامية، ولكل سؤال عشرون درجة'
+    },
+    qs: [q1, q2, q3, q4, q5],
+    sizes: {base: 16, lh: 1.4, auto: false, per: false, h: 15, q: 17, b: 17, m: 15},
+    sel: {q: 0, b: -1}
+  };
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem('exam_current')) || sampleState(); } catch (e) { S = sampleState(); }
+if (!S.sel) S.sel = {q: 0, b: -1};
+let hist = [], histT = null, lastSnap = JSON.stringify(S);
+
+function persist() {
+  try { localStorage.setItem('exam_current', JSON.stringify(S)); } catch (e) { toast('الذاكرة ممتلئة — احذف الشعار أو بعض المحفوظات'); }
+}
+function commit(immediate) {
+  persist();
+  clearTimeout(histT);
+  const doIt = () => {
+    const now = JSON.stringify(S);
+    if (now !== lastSnap) { hist.push(lastSnap); if (hist.length > 60) hist.shift(); lastSnap = now; }
+  };
+  immediate ? doIt() : (histT = setTimeout(doIt, 500));
+}
+function undo() {
+  clearTimeout(histT);
+  const now = JSON.stringify(S);
+  if (now !== lastSnap) { hist.push(lastSnap); lastSnap = now; }
+  if (!hist.length) { toast('لا يوجد شي للتراجع'); return; }
+  const prev = hist.pop(); S = JSON.parse(prev); lastSnap = prev; persist(); renderAll(); toast('تم التراجع');
+}
+
+/* =================== language =================== */
+const isEn = () => S.lang === 'en';
+const N = n => isEn() ? String(n) : arNum(n);
+const T = (ar, en) => isEn() ? en : ar;
+const kindName = k => KINDS[k][isEn() ? 'en' : 'ar'];
+const letter = i => (isEn() ? EN_L : AR_L)[i] || (i + 1);
+
+function applyLang() {
+  document.body.classList.toggle('en', isEn());
+  $('#langLbl').textContent = isEn() ? 'عربي' : 'English';
+}
+
+/* =================== tabs =================== */
+let curView = 'info';
+function showView(v) {
+  curView = v;
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  if (v === 'paper') renderPaper();
+  if (v === 'qs') renderQs();
+  window.scrollTo({top: 0});
+}
+$$('.tab').forEach(t => t.onclick = () => showView(t.dataset.v));
+
+/* =================== info =================== */
+function renderInfo() {
+  $$('[data-k]').forEach(el => { el.value = S.info[el.dataset.k] ?? ''; });
+  $('#tgName').classList.toggle('on', !!S.showName);
+}
+$$('[data-k]').forEach(el => el.addEventListener('input', () => { S.info[el.dataset.k] = el.value; commit(); }));
+$('#tgName').onclick = () => { S.showName = !S.showName; $('#tgName').classList.toggle('on', S.showName); commit(true); };
+$('#btnLogo').onclick = () => $('#logoFile').click();
+$('#btnLogoDel').onclick = () => { S.logo = ''; commit(true); toast('تم حذف الشعار'); };
+$('#logoFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const c = document.createElement('canvas'), m = 240, r = Math.min(1, m / Math.max(img.width, img.height));
+    c.width = img.width * r; c.height = img.height * r;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    S.logo = c.toDataURL('image/png'); URL.revokeObjectURL(url); commit(true); toast('تم إضافة الشعار');
+  };
+  img.src = url; e.target.value = '';
+};
+
+/* =================== questions =================== */
+const curQ = () => S.qs[S.sel.q];
+const curBlock = () => { const q = curQ(); if (!q) return null; return S.sel.b >= 0 ? q.branches[S.sel.b] : q; };
+const totalMarks = () => S.qs.reduce((s, q) => s + (+q.marks || 0), 0);
+
+function renderQs() {
+  if (S.sel.q >= S.qs.length) S.sel.q = S.qs.length - 1;
+  const q = curQ();
+  if (q && (q.kind !== 'branches' || S.sel.b >= (q.branches || []).length)) S.sel.b = -1;
+  $('#qCount').textContent = T(`الأسئلة (${N(S.qs.length)})`, `Questions (${S.qs.length})`);
+  $('#qTotal').textContent = T(`${N(S.qs.length)} أسئلة — المجموع ${N(totalMarks())} درجة`, `${S.qs.length} questions · ${totalMarks()} marks`);
+  const qc = $('#qChips'); qc.innerHTML = '';
+  S.qs.forEach((x, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i === S.sel.q ? ' on' : '') + (x.optional ? ' opt' : '');
+    const sub = x.kind === 'branches' ? T(`${N((x.branches || []).length)} فروع`, `${(x.branches || []).length} branches`) : kindName(x.kind);
+    b.innerHTML = `<span class="c1">${T('سؤال ' + N(i + 1), 'Q' + (i + 1))}</span><span class="c2">${esc(sub)}</span>`;
+    b.onclick = () => { S.sel = {q: i, b: -1}; renderQs(); };
+    qc.appendChild(b);
+  });
+  const add = document.createElement('button'); add.className = 'chip add'; add.textContent = T('+ سؤال', '+ Question');
+  add.onclick = addQuestion; qc.appendChild(add);
+  // keep active chip visible
+  const on = qc.querySelector('.chip.on'); on && on.scrollIntoView({inline: 'center', block: 'nearest'});
+
+  // branches
+  const bc = $('#bCard');
+  if (!q || q.kind !== 'branches') { bc.hidden = true; }
+  else {
+    bc.hidden = false;
+    $('#bTitle').textContent = T(`فروع السؤال ${N(S.sel.q + 1)}`, `Branches of Q${S.sel.q + 1}`);
+    const bb = $('#bChips'); bb.innerHTML = '';
+    const head = document.createElement('button');
+    head.className = 'chip' + (S.sel.b === -1 ? ' on' : '');
+    head.innerHTML = `<span class="c1">${T('رأس السؤال', 'Question')}</span><span class="c2">${T('نص السؤال', 'Main text')}</span>`;
+    head.onclick = () => { S.sel.b = -1; renderQs(); };
+    bb.appendChild(head);
+    q.branches.forEach((br, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip bchip' + (i === S.sel.b ? ' on' : '');
+      b.innerHTML = `<span class="c1">${T('فرع ' + letter(i), 'Branch ' + letter(i))}</span><span class="c2">${esc(kindName(br.kind))}</span>`;
+      b.onclick = () => { S.sel.b = i; renderQs(); };
+      bb.appendChild(b);
+    });
+    const ab = document.createElement('button'); ab.className = 'chip add'; ab.textContent = T('+ فرع', '+ Branch');
+    ab.onclick = addBranch; bb.appendChild(ab);
+  }
+  renderEditor();
+}
+
+function addQuestion() {
+  S.qs.push(blk('branches', '', 0, {branches: [blk('essay', '', 0, {space: 1})]}));
+  S.sel = {q: S.qs.length - 1, b: -1}; commit(true); renderQs(); toast(T('تمت إضافة سؤال', 'Question added'));
+}
+function addBranch() {
+  const q = curQ(); if (!q) return;
+  if (q.kind !== 'branches') { q.kind = 'branches'; q.branches = q.branches || []; }
+  q.branches.push(blk('essay', '', 0, {space: 1}));
+  S.sel.b = q.branches.length - 1; commit(true); renderQs(); toast(T('تمت إضافة فرع', 'Branch added'));
+}
+
+function renderEditor() {
+  const ed = $('#editor'), q = curQ();
+  if (!q) { ed.innerHTML = `<div class="edb"><div class="btns"><button class="bt g" onclick="addQuestion()">${T('+ سؤال', '+ Question')}</button></div></div>`; return; }
+  const isB = S.sel.b >= 0, B = curBlock();
+  const arr = isB ? q.branches : S.qs, idx = isB ? S.sel.b : S.sel.q;
+  const title = isB ? T('الفرع ' + letter(idx), 'Branch ' + letter(idx)) : T('س' + N(idx + 1), 'Q' + (idx + 1));
+  const kinds = Object.keys(KINDS).filter(k => isB ? k !== 'branches' : true);
+  const needsList = ['blank', 'tf', 'mcq', 'list'].includes(B.kind);
+  const listLbl = {blank: T('الجمل (كل جملة بسطر) — استخدم ...... للفراغ', 'Sentences (one per line) — use ...... for blanks'), tf: T('العبارات (كل عبارة بسطر)', 'Statements (one per line)'), mcq: T('الخيارات (كل خيار بسطر)', 'Options (one per line)'), list: T('النقاط (كل نقطة بسطر)', 'Items (one per line)')}[B.kind];
+  const spaceOpts = [0,1,2,3,4,5,6,8,10].map(n => `<option value="${n}" ${+B.space === n ? 'selected' : ''}>${n ? T(N(n) + ' سطر', n + ' line(s)') : T('بدون مساحة', 'No space')}</option>`).join('');
+
+  ed.innerHTML = `
+  <div class="edh">
+    <span class="t">${title}</span>
+    <button class="ib" data-a="up" ${idx === 0 ? 'disabled' : ''} title="لفوك">↑</button>
+    <button class="ib" data-a="down" ${idx === arr.length - 1 ? 'disabled' : ''} title="لجوه">↓</button>
+    ${!isB && q.kind === 'branches' ? `<button class="ib" data-a="sum" title="جمع درجات الفروع">Σ</button>` : ''}
+    ${!isB ? `<button class="ib ${q.optional ? 'on' : ''}" data-a="opt" title="سؤال اختياري">★</button>` : ''}
+    <button class="ib" data-a="dup" title="نسخ">⧉</button>
+    <button class="ib" data-a="del" title="حذف">✕</button>
+  </div>
+  <div class="edb">
+    <div class="r">
+      <select class="sel" id="eKind">${kinds.map(k => `<option value="${k}" ${B.kind === k ? 'selected' : ''}>${kindName(k)}</option>`).join('')}</select>
+      <div class="step"><button data-m="-1">−</button><input id="eMarks" inputmode="numeric" value="${+B.marks || ''}" placeholder="${T('الدرجة', 'Marks')}"><button data-m="1">+</button></div>
+    </div>
+    <div class="rte" id="eText" contenteditable="true" data-ph="${T('اكتب نص ' + (isB ? 'الفرع' : 'السؤال') + ' هنا...', 'Type the ' + (isB ? 'branch' : 'question') + ' text here...')}">${B.text || ''}</div>
+    <div class="rtebar" id="rteBar">
+      <button class="rb" data-c="bold"><b>B</b></button>
+      <button class="rb" data-c="underline"><u>U</u></button>
+      <button class="sw" data-hl="#fff176" style="background:#fff176"></button>
+      <button class="sw" data-hl="#a5d6a7" style="background:#a5d6a7"></button>
+      <button class="sw" data-hl="#90caf9" style="background:#90caf9"></button>
+      <button class="sw" data-hl="#ef9a9a" style="background:#ef9a9a"></button>
+      <button class="sw" data-hl="#ffcc80" style="background:#ffcc80"></button>
+      <button class="rb" data-c="red" style="color:#c62828">A</button>
+      <button class="rb" data-c="clear">${T('بلا تظليل', 'Clear')}</button>
+    </div>
+    ${needsList ? `<div class="mini">${listLbl}</div><textarea class="ta-list" id="eA">${esc(B.a)}</textarea>` : ''}
+    ${B.kind === 'match' ? `<div class="row2"><div><div class="mini">${T('العمود (١)', 'Column A')}</div><textarea class="ta-list" id="eA">${esc(B.a)}</textarea></div><div><div class="mini">${T('العمود (٢)', 'Column B')}</div><textarea class="ta-list" id="eB">${esc(B.b)}</textarea></div></div>` : ''}
+    ${B.kind !== 'branches' ? `<div class="r" style="margin-top:8px"><select class="sel" id="eSpace"><option disabled>${T('اختر مساحة للإجابة', 'Answer space')}</option>${spaceOpts}</select></div>` : `<div class="mini">${T('هذا السؤال يحتوي فروع — أضف وعدّل الفروع من الأعلى.', 'This question has branches — edit them above.')}</div>`}
+    <div class="btns">
+      <button class="bt g" id="eAddB">${T('+ فرع', '+ Branch')}</button>
+      <button class="bt w" id="eAddQ">${T('+ سؤال', '+ Question')}</button>
+    </div>
+  </div>`;
+
+  // events
+  const rte = $('#eText');
+  rte.addEventListener('input', () => { B.text = clean(rte.innerHTML); commit(); updateChipsLight(); });
+  rte.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
+  $('#eKind').onchange = e => {
+    B.kind = e.target.value;
+    if (B.kind === 'branches' && !B.branches) B.branches = [blk('essay', '', 0, {space: 1})];
+    commit(true); renderQs();
+  };
+  const mk = $('#eMarks');
+  mk.oninput = () => { B.marks = +mk.value.replace(/[^\d]/g, '') || 0; commit(); updateChipsLight(); };
+  ed.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { B.marks = Math.max(0, (+B.marks || 0) + (+b.dataset.m) * (isB ? 1 : 1)); mk.value = B.marks || ''; commit(); updateChipsLight(); });
+  const eA = $('#eA'); eA && (eA.oninput = () => { B.a = eA.value; commit(); });
+  const eB = $('#eB'); eB && (eB.oninput = () => { B.b = eB.value; commit(); });
+  const sp = $('#eSpace'); sp && (sp.onchange = () => { B.space = +sp.value; commit(true); });
+  $('#eAddB').onclick = addBranch; $('#eAddQ').onclick = addQuestion;
+
+  // rich text toolbar (keep selection: prevent focus loss)
+  $$('#rteBar button').forEach(b => {
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.onclick = () => {
+      rte.focus();
+      document.execCommand('styleWithCSS', false, true);
+      if (b.dataset.hl) document.execCommand('hiliteColor', false, b.dataset.hl);
+      else if (b.dataset.c === 'bold') document.execCommand('bold');
+      else if (b.dataset.c === 'underline') document.execCommand('underline');
+      else if (b.dataset.c === 'red') document.execCommand('foreColor', false, '#c62828');
+      else if (b.dataset.c === 'clear') { document.execCommand('hiliteColor', false, 'transparent'); document.execCommand('removeFormat'); }
+      B.text = clean(rte.innerHTML); commit();
+    };
+  });
+
+  // header actions
+  ed.querySelectorAll('.edh [data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'up' || a === 'down') {
+      const j = idx + (a === 'up' ? -1 : 1); if (j < 0 || j >= arr.length) return;
+      [arr[idx], arr[j]] = [arr[j], arr[idx]];
+      if (isB) S.sel.b = j; else S.sel.q = j;
+    } else if (a === 'del') {
+      if (!confirm(T('حذف ' + (isB ? 'الفرع' : 'السؤال') + '؟', 'Delete?'))) return;
+      arr.splice(idx, 1);
+      if (isB) S.sel.b = Math.min(idx, arr.length - 1); else { S.sel.q = Math.max(0, Math.min(idx, arr.length - 1)); S.sel.b = -1; }
+    } else if (a === 'dup') {
+      const c = JSON.parse(JSON.stringify(arr[idx])); c.id = uid(); (c.branches || []).forEach(x => x.id = uid());
+      arr.splice(idx + 1, 0, c); if (isB) S.sel.b = idx + 1; else { S.sel.q = idx + 1; S.sel.b = -1; }
+    } else if (a === 'sum') {
+      const s = (q.branches || []).reduce((t, x) => t + (+x.marks || 0), 0);
+      if (!s) { toast(T('ما كو درجات بالفروع', 'Branches have no marks')); return; }
+      q.marks = s; toast(T('درجة السؤال = ' + N(s), 'Question marks = ' + s));
+    } else if (a === 'opt') {
+      q.optional = !q.optional; toast(q.optional ? T('صار السؤال اختياري', 'Marked optional') : T('صار السؤال إلزامي', 'Marked required'));
+    }
+    commit(true); renderQs();
+  });
+}
+function updateChipsLight() {
+  $('#qTotal').textContent = T(`${N(S.qs.length)} أسئلة — المجموع ${N(totalMarks())} درجة`, `${S.qs.length} questions · ${totalMarks()} marks`);
+}
+
+/* =================== paper =================== */
+const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+function fmtDate(d) {
+  if (!d) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); const out = m ? `${m[1]}/${m[2]}/${m[3]}` : d;
+  return N(out);
+}
+function blockBody(B) {
+  let h = '';
+  if (B.kind === 'blank' || B.kind === 'list') {
+    h += lines(B.a).map((l, i) => `<div>${N(i + 1)}- ${esc(l)}</div>`).join('');
+  } else if (B.kind === 'tf') {
+    h += lines(B.a).map((l, i) => `<div class="ptf"><span>${N(i + 1)}- ${esc(l)}</span><span>(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span></div>`).join('');
+  } else if (B.kind === 'match') {
+    const A = lines(B.a), Bb = lines(B.b), n = Math.max(A.length, Bb.length);
+    let g = `<div class="hd">${T('العمود (١)', 'List A')}</div><div class="hd">${T('العمود (٢)', 'List B')}</div>`;
+    for (let i = 0; i < n; i++) g += `<div class="it">${esc(A[i] || '')}</div><div class="it">${esc(Bb[i] || '')}</div>`;
+    h += `<div class="pmatch">${g}</div>`;
+  }
+  if (+B.space > 0) h += `<div class="plines">${'<div></div>'.repeat(+B.space)}</div>`;
+  return h;
+}
+function mcqTail(B) {
+  if (B.kind !== 'mcq') return '';
+  const o = lines(B.a); if (!o.length) return '';
+  return ` <span class="pmcq">(${o.map(esc).join(' – ')})</span>`;
+}
+function marksTxt(m) { return m ? `(${N(m)} ${T(m >= 3 && m <= 10 ? 'درجات' : 'درجة', 'Marks')})` : ''; }
+
+function paperHTML() {
+  const I = S.info, en = isEn();
+  const inst = lines(I.inst).map(esc).join('<br>') + (I.school ? '<br>' + esc(I.school) : '');
+  const L = (ar, e, v) => v ? `<div>${T(ar, e)}: ${esc(v)}</div>` : '';
+  let h = `<div class="ph">
+    <div class="r1">${inst}</div>
+    <div class="c">${S.logo ? `<img class="plogo" src="${S.logo}">` : ''}<div class="bsm">${T('بسم الله الرحمن الرحيم', '')}</div><div class="ttl">${esc(I.title)}</div><div>${N(esc(I.year))}</div>${I.round ? `<div>${T('الدور', 'Round')}: ${esc(I.round)}</div>` : ''}</div>
+    <div class="l1">${L('الصف', 'Class', I.grade)}${L('المادة', 'Subject', I.subject)}${I.date ? `<div>${T('التاريخ', 'Date')}: ${fmtDate(I.date)}</div>` : ''}${L('الزمن', 'Time', I.time)}</div>
+  </div>`;
+  if (I.note) h += `<div class="pnote">${esc(I.note)}</div>`;
+  if (S.showName) h += `<div class="pname"><span>${T('الاسم', 'Name')}: ..............................................</span><span>${T('الصف', 'Class')}: ....................</span><span>${T('الشعبة', 'Section')}: ..........</span></div>`;
+  h += `<hr class="phr">`;
+  S.qs.forEach((q, i) => {
+    const lbl = T(`س${N(i + 1)}/`, `Q${i + 1}/`);
+    h += `<div class="pq"><div class="pqh"><span class="tx"><b>${lbl}</b> ${q.text || ''}${mcqTail(q)}${q.optional ? ` <span class="opt">${T('(اختياري)', '(optional)')}</span>` : ''}</span><span class="mk">${marksTxt(+q.marks)}</span></div>`;
+    if (q.kind === 'branches') {
+      (q.branches || []).forEach((b, j) => {
+        h += `<div class="pb"><div class="pbh"><span class="tx"><span class="lb">${letter(j)})</span> ${b.text || ''}${mcqTail(b)}</span><span class="mk">${marksTxt(+b.marks)}</span></div><div class="pbody">${blockBody(b)}</div></div>`;
+      });
+    } else {
+      h += `<div class="pbody">${blockBody(q)}</div>`;
+    }
+    h += `</div>`;
+  });
+  h += `<div class="pfoot"><span>${esc(I.teacher)}</span><span class="w">${esc(I.wishes)}</span><span>${esc(I.committee)}</span></div>`;
+  return h;
+}
+
+function applySizes(p, k, lh) {
+  const z = S.sizes, base = +z.base;
+  const h = z.per ? z.h : base - 2, q = z.per ? z.q : base, b = z.per ? z.b : base, m = z.per ? z.m : base - 2;
+  p.style.setProperty('--fh', h + 'px'); p.style.setProperty('--fq', q + 'px');
+  p.style.setProperty('--fb', b + 'px'); p.style.setProperty('--fm', m + 'px');
+  p.style.setProperty('--k', k); p.style.setProperty('--lh', lh);
+}
+const PAGE_H = 1123;
+function fitAuto(p) {
+  // auto: shrink to fit one A4 page, or spread lines to fill it
+  let k = 1, lh = +S.sizes.lh;
+  applySizes(p, k, lh);
+  if (!S.sizes.auto) return;
+  p.style.minHeight = '0';
+  const H = () => p.scrollHeight;
+  if (H() > PAGE_H) {
+    let lo = 0.55, hi = 1;
+    for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; applySizes(p, mid, lh); H() > PAGE_H ? hi = mid : lo = mid; }
+    k = lo; if (lh > 1.25) { applySizes(p, k, 1.25); if (H() <= PAGE_H) { lo = k; hi = 1; for (let i = 0; i < 10; i++) { const mid = (lo + hi) / 2; applySizes(p, mid, 1.25); H() > PAGE_H ? hi = mid : lo = mid; } k = lo; lh = 1.25; } }
+    applySizes(p, k, lh);
+  } else {
+    let lo = lh, hi = 3.2;
+    for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; applySizes(p, 1, mid); H() > PAGE_H ? hi = mid : lo = mid; }
+    lh = lo; applySizes(p, 1, lh);
+  }
+  p.style.minHeight = '';
+  p._fit = {k, lh};
+}
+function renderPaper() {
+  const p = $('#paper');
+  p.className = 'paper' + (isEn() ? ' en' : '');
+  p.innerHTML = paperHTML();
+  p._fit = null;
+  fitAuto(p);
+  const box = $('#pvBox'), w = box.parentElement.clientWidth - 16, sc = w / 794;
+  p.style.transform = `scale(${sc})`;
+  box.style.width = w + 'px'; box.style.height = (p.offsetHeight * sc) + 'px';
+  if (!$('#sizePanel').hidden) renderSizePanel();
+}
+window.addEventListener('resize', () => curView === 'paper' && renderPaper());
+
+/* size panel */
+let sizeMode = 'main';
+function stepRow(label, key, step, min, max) {
+  const v = S.sizes[key];
+  return `<div class="srow"><b>${label}</b><div class="step"><button data-s="${key}" data-d="${step}">+</button><input value="${N(v)}" readonly><button data-s="${key}" data-d="${-step}">−</button></div></div>`;
+}
+function renderSizePanel() {
+  const P = $('#sizePanel');
+  if (sizeMode === 'main') {
+    P.innerHTML = stepRow(T('حجم الخط', 'Font size'), 'base', 1) + stepRow(T('المباعدة', 'Line spacing'), 'lh', 0.1) +
+      `<div class="srow"><b>${T('مباعدة تلقائية (تملّي الصفحة)', 'Auto spacing (fit page)')}</b><button class="tg ${S.sizes.auto ? 'on' : ''}" id="tgAuto"></button></div>` +
+      `<div class="srow"><b>${T('الأجزاء', 'Parts')}</b><button class="lnk" id="goPer">${T('حجم كل جزء وحده ‹', 'Size each part ›')}</button></div>`;
+  } else {
+    P.innerHTML = `<div class="srow"><button class="lnk" id="goMain">→ ${T('رجوع', 'Back')}</button><b>${T('حجم الخط بالأجزاء', 'Per-part sizes')}</b></div>` +
+      `<div class="srow"><b>${T('تفعيل الحجم لكل جزء', 'Enable per-part')}</b><button class="tg ${S.sizes.per ? 'on' : ''}" id="tgPer"></button></div>` +
+      stepRow(T('الترويسة والتذييل', 'Header & footer'), 'h', 1) + stepRow(T('السؤال الرئيسي', 'Main question'), 'q', 1) +
+      stepRow(T('الفروع', 'Branches'), 'b', 1) + stepRow(T('الدرجات', 'Marks'), 'm', 1);
+  }
+  P.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    const k = b.dataset.s, d = +b.dataset.d;
+    let v = +(+S.sizes[k] + d).toFixed(1);
+    if (k === 'lh') v = Math.min(3, Math.max(1, v)); else v = Math.min(30, Math.max(9, v));
+    S.sizes[k] = v; if (sizeMode === 'per' && k !== 'lh') S.sizes.per = true;
+    commit(); renderPaper();
+  });
+  const ta = $('#tgAuto'); ta && (ta.onclick = () => { S.sizes.auto = !S.sizes.auto; commit(true); renderPaper(); });
+  const tp = $('#tgPer'); tp && (tp.onclick = () => { S.sizes.per = !S.sizes.per; commit(true); renderPaper(); });
+  const gp = $('#goPer'); gp && (gp.onclick = () => { sizeMode = 'per'; renderSizePanel(); });
+  const gm = $('#goMain'); gm && (gm.onclick = () => { sizeMode = 'main'; renderSizePanel(); });
+}
+$('#btnSizes').onclick = () => { const P = $('#sizePanel'); P.hidden = !P.hidden; if (!P.hidden) { renderSizePanel(); P.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } };
+
+/* =================== print =================== */
+function doPrint() {
+  const pa = $('#printArea');
+  pa.innerHTML = `<div class="paper${isEn() ? ' en' : ''}">${paperHTML()}</div>`;
+  const p = pa.firstChild;
+  pa.style.display = 'block'; pa.style.position = 'absolute'; pa.style.visibility = 'hidden'; pa.style.left = '-9999px';
+  fitAuto(p);
+  pa.removeAttribute('style');
+  document.title = (S.info.title || 'exam') + ' - ' + (S.info.subject || '');
+  setTimeout(() => { window.print(); document.title = 'الفنان للأسئلة'; }, 150);
+}
+$('#nPrint').onclick = doPrint; $('#btnPrint2').onclick = doPrint;
+
+/* =================== Word (.docx) export =================== */
+const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true);
+    h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true);
+    c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + d.length;
+  }
+  const cs = cen.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+const xe = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function hexCol(c) {
+  if (!c) return null;
+  if (c[0] === '#') { let h = c.slice(1); if (h.length === 3) h = h.split('').map(x => x + x).join(''); return h.slice(0, 6).toUpperCase(); }
+  const m = c.match(/[\d.]+/g); if (!m || m.length < 3) return null;
+  if (m.length >= 4 && +m[3] === 0) return null;
+  return m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+const PG_W = 11906, PG_H = 16838, MAR = 720, CW = PG_W - 2 * MAR;
+const hpt = px => Math.round(px * 0.75 * 2);
+
+function wRun(text, o) {
+  let rp = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Simplified Arabic"/>';
+  if (o.b) rp += '<w:b/><w:bCs/>';
+  if (o.col) rp += `<w:color w:val="${o.col}"/>`;
+  rp += `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`;
+  if (o.u) rp += '<w:u w:val="single"/>';
+  if (o.bg) rp += `<w:shd w:val="clear" w:color="auto" w:fill="${o.bg}"/>`;
+  if (!isEn()) rp += '<w:rtl/>';
+  return String(text).split('\n').map((s, i) =>
+    (i ? `<w:r><w:rPr>${rp}</w:rPr><w:br/></w:r>` : '') +
+    (s ? `<w:r><w:rPr>${rp}</w:rPr><w:t xml:space="preserve">${xe(s)}</w:t></w:r>` : '')).join('');
+}
+const wTab = o => `<w:r><w:rPr><w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>${isEn() ? '' : '<w:rtl/>'}</w:rPr><w:tab/></w:r>`;
+function htmlRuns(html, base) {
+  const doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+  let out = '';
+  const walk = (n, o) => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) { out += wRun(c.textContent, o); continue; }
+      if (c.nodeType !== 1) continue;
+      const t = c.tagName;
+      if (t === 'BR') { out += wRun('\n', o); continue; }
+      const o2 = {...o}, st = c.style;
+      if (t === 'B' || t === 'STRONG' || st.fontWeight === 'bold' || +st.fontWeight >= 600) o2.b = true;
+      if (t === 'U' || (st.textDecoration || '').includes('underline')) o2.u = true;
+      const bg = hexCol(st.backgroundColor); if (bg) o2.bg = bg;
+      const col = hexCol(st.color); if (col) o2.col = col;
+      if ((t === 'DIV' || t === 'P') && c.previousSibling) out += wRun('\n', o);
+      walk(c, o2);
+    }
+  };
+  walk(doc.body.firstChild, base);
+  return out;
+}
+function wPara(runs, p = {}) {
+  let pp = '';
+  if (p.keep) pp += '<w:keepNext/>';
+  if (p.border) pp += p.border;
+  if (p.tab) pp += `<w:tabs><w:tab w:val="end" w:pos="${CW - (p.indent || 0)}"/></w:tabs>`;
+  if (!isEn()) pp += '<w:bidi/>';
+  pp += `<w:spacing w:before="${p.before || 0}" w:after="${p.after ?? 40}" w:line="${p.line || Math.round(240 * (+S.sizes.lh || 1.4) * 0.85)}" w:lineRule="auto"/>`;
+  if (p.indent) pp += `<w:ind w:start="${p.indent}"/>`;
+  if (p.align) pp += `<w:jc w:val="${p.align}"/>`;
+  return `<w:p><w:pPr>${pp}</w:pPr>${runs}</w:p>`;
+}
+function wTable(rows, widths, indent) {
+  const grid = widths.map(w => `<w:gridCol w:w="${w}"/>`).join('');
+  const tw = widths.reduce((a, b) => a + b, 0);
+  const nb = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="nil"/>`).join('');
+  return `<w:tbl><w:tblPr>${isEn() ? '' : '<w:bidiVisual/>'}<w:tblW w:w="${tw}" w:type="dxa"/>${indent ? `<w:tblInd w:w="${indent}" w:type="dxa"/>` : ''}<w:tblBorders>${nb}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid}</w:tblGrid>` +
+    rows.map(r => `<w:tr>${r.map((c, i) => `<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/></w:tcPr>${c || '<w:p/>'}</w:tc>`).join('')}</w:tr>`).join('') + `</w:tbl>`;
+}
+function imgSize(src) { return new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.onerror = () => r([1, 1]); i.src = src; }); }
+
+async function buildDocx() {
+  const z = S.sizes, base = +z.base, I = S.info;
+  const SZ = {h: hpt(z.per ? z.h : base - 2), q: hpt(z.per ? z.q : base), b: hpt(z.per ? z.b : base), m: hpt(z.per ? z.m : base - 2)};
+  let logoXml = '', logoBytes = null;
+  if (S.logo) {
+    const [w, h] = await imgSize(S.logo), H = 60 * 9525, W = Math.round(H * w / h);
+    logoBytes = Uint8Array.from(atob(S.logo.split(',')[1]), c => c.charCodeAt(0));
+    logoXml = `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${W}" cy="${H}"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  }
+  const hb = {b: true, sz: SZ.h};
+  const cellP = (txt, align) => wPara(wRun(txt, hb), {align, after: 0, line: 260});
+  // header
+  const right = [...lines(I.inst), ...(I.school ? [I.school] : [])].map(l => cellP(l, 'start')).join('');
+  const center = (logoXml ? wPara(logoXml, {align: 'center', after: 0}) : '') +
+    (isEn() ? '' : wPara(wRun('بسم الله الرحمن الرحيم', {b: true, sz: Math.round(SZ.h * 1.1)}), {align: 'center', after: 0, line: 260})) +
+    (I.title ? wPara(wRun(I.title, {b: true, sz: Math.round(SZ.h * 1.08)}), {align: 'center', after: 0, line: 260}) : '') +
+    (I.year ? cellP(N(I.year), 'center') : '') + (I.round ? cellP(T('الدور', 'Round') + ': ' + I.round, 'center') : '');
+  const leftL = [];
+  if (I.grade) leftL.push(T('الصف', 'Class') + ': ' + I.grade);
+  if (I.subject) leftL.push(T('المادة', 'Subject') + ': ' + I.subject);
+  if (I.date) leftL.push(T('التاريخ', 'Date') + ': ' + fmtDate(I.date));
+  if (I.time) leftL.push(T('الزمن', 'Time') + ': ' + I.time);
+  const left = leftL.map(l => cellP(l, 'start')).join('');
+  let body = wTable([[right, center, left]], [Math.round(CW * .36), Math.round(CW * .30), CW - Math.round(CW * .36) - Math.round(CW * .30)]);
+
+  if (I.note) body += wPara(wRun(I.note, {b: true, u: true, col: '6A1B9A', sz: Math.round(SZ.h * .95)}), {align: 'center', before: 120, after: 40});
+  if (S.showName) body += wPara(wRun(`${T('الاسم', 'Name')}: ........................................      ${T('الصف', 'Class')}: ....................      ${T('الشعبة', 'Section')}: ..........`, hb), {align: 'center', before: 60, after: 0});
+  body += wPara('', {border: '<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="000000"/></w:pBdr>', after: 120, line: 120});
+
+  const dots = '<w:pBdr><w:bottom w:val="dotted" w:sz="8" w:space="1" w:color="555555"/><w:between w:val="dotted" w:sz="8" w:space="1" w:color="555555"/></w:pBdr>';
+  const mcqRuns = (B, o) => { if (B.kind !== 'mcq') return ''; const op = lines(B.a); return op.length ? wRun(' (' + op.join(' – ') + ')', o) : ''; };
+  const bodyOf = (B, ind) => {
+    const o = {sz: SZ.b}; let x = '';
+    if (B.kind === 'blank' || B.kind === 'list') x += lines(B.a).map((l, i) => wPara(wRun(N(i + 1) + '- ' + l, o), {indent: ind + 280, after: 20})).join('');
+    else if (B.kind === 'tf') x += lines(B.a).map((l, i) => wPara(wRun(N(i + 1) + '- ' + l, o) + wTab(o) + wRun('(        )', o), {indent: ind + 280, tab: true, after: 20})).join('');
+    else if (B.kind === 'match') {
+      const A = lines(B.a), Bb = lines(B.b), n = Math.max(A.length, Bb.length), w = 3400;
+      const rows = [[wPara(wRun(T('العمود (١)', 'List A'), {...o, b: true, u: true}), {after: 0}), wPara(wRun(T('العمود (٢)', 'List B'), {...o, b: true, u: true}), {after: 0})]];
+      for (let i = 0; i < n; i++) rows.push([wPara(A[i] ? wRun('●  ' + A[i], o) : '', {after: 0}), wPara(Bb[i] ? wRun('●  ' + Bb[i], o) : '', {after: 0})]);
+      x += wTable(rows, [w, w], ind + 280) + wPara('', {after: 0, line: 120});
+    }
+    if (+B.space > 0) for (let i = 0; i < +B.space; i++) x += wPara('', {border: dots, indent: ind + 280, after: 0, line: Math.round(SZ.b * 10 * 1.6)});
+    return x;
+  };
+  S.qs.forEach((q, i) => {
+    const oq = {b: true, sz: SZ.q};
+    let r = wRun(T(`س${N(i + 1)}/ `, `Q${i + 1}/ `), oq) + htmlRuns(q.text, oq) + mcqRuns(q, oq);
+    if (q.optional) r += wRun(' ' + T('(اختياري)', '(optional)'), {sz: Math.round(SZ.q * .8)});
+    if (+q.marks) r += wTab(oq) + wRun(marksTxt(+q.marks), {b: true, sz: SZ.m});
+    body += wPara(r, {tab: true, keep: true, before: i ? 160 : 0, after: 40});
+    if (q.kind === 'branches') {
+      (q.branches || []).forEach((b, j) => {
+        const ob = {sz: SZ.b};
+        let br = wRun(letter(j) + ') ', {b: true, sz: SZ.b}) + htmlRuns(b.text, ob) + mcqRuns(b, ob);
+        if (+b.marks) br += wTab(ob) + wRun(marksTxt(+b.marks), {b: true, sz: SZ.m});
+        body += wPara(br, {indent: 280, tab: true, after: 30, keep: b.kind !== 'essay' || +b.space > 0}) + bodyOf(b, 280);
+      });
+    } else body += bodyOf(q, 0);
+  });
+  if (I.teacher || I.wishes || I.committee) {
+    const w3 = Math.round(CW / 3);
+    body += wPara('', {after: 0, line: 200}) + wTable([[cellP(I.teacher, 'start'), cellP(I.wishes, 'center'), cellP(I.committee, 'end')]], [w3, w3, CW - 2 * w3]);
+  }
+  const sect = `<w:sectPr><w:pgSz w:w="${PG_W}" w:h="${PG_H}"/><w:pgMar w:top="680" w:right="${MAR}" w:bottom="680" w:left="${MAR}" w:header="0" w:footer="0" w:gutter="0"/>${isEn() ? '' : '<w:bidi/>'}</w:sectPr>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}${sect}</w:body></w:document>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Simplified Arabic" w:eastAsia="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="${isEn() ? 'en-US' : 'ar-IQ'}" w:bidi="ar-IQ"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const drels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${logoBytes ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : ''}</Relationships>`;
+  const files = [
+    {name: '[Content_Types].xml', data: ct}, {name: '_rels/.rels', data: rels},
+    {name: 'word/document.xml', data: doc}, {name: 'word/styles.xml', data: styles},
+    {name: 'word/_rels/document.xml.rels', data: drels}
+  ];
+  if (logoBytes) files.push({name: 'word/media/logo.png', data: logoBytes});
+  return makeZip(files);
+}
+async function exportWord() {
+  try {
+    toast(T('جاري تجهيز ملف Word...', 'Building Word file...'));
+    const blob = await buildDocx();
+    const name = ((S.info.subject || 'exam') + ' ' + (S.info.grade || '') + ' ' + (S.info.title || '')).trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ') + '.docx';
+    const file = new File([blob], name, {type: blob.type});
+    if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: name}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast(T('تم تصدير ملف Word ✓', 'Word file exported ✓'));
+  } catch (e) { console.error(e); toast(T('صار خطأ بتصدير Word', 'Word export failed')); }
+}
+$('#btnWord').onclick = exportWord;
+
+/* =================== modal sheets =================== */
+function openSheet(html) { $('#sheet').innerHTML = html; $('#mask').classList.add('on'); }
+function closeSheet() { $('#mask').classList.remove('on'); }
+$('#mask').onclick = e => { if (e.target.id === 'mask') closeSheet(); };
+
+function savedList() { try { return JSON.parse(localStorage.getItem('exam_saved')) || []; } catch (e) { return []; } }
+function setSaved(l) { localStorage.setItem('exam_saved', JSON.stringify(l)); }
+function openSave() {
+  const l = savedList();
+  openSheet(`<h3>${T('حفظ وفتح الأوراق', 'Save & open')}<button class="ib" style="background:var(--teal)" onclick="closeSheet()">✕</button></h3>
+    <div class="r"><input class="fi" id="svName" value="${esc((S.info.subject || '') + ' - ' + (S.info.grade || '') + ' - ' + (S.info.title || ''))}"></div>
+    <div class="btns" style="margin-top:0"><button class="bt t" id="svBtn">${T('حفظ نسخة', 'Save copy')}</button><button class="bt w" id="newBtn">${T('ورقة جديدة', 'New paper')}</button></div>
+    <div class="btns"><button class="bt" style="background:#2b579a;color:#fff" id="wordBtn">📄 ${T('تصدير Word', 'Export Word')}</button><button class="bt t" id="pdfBtn">🖨️ PDF</button></div>
+    <div class="btns"><button class="bt w" id="expBtn">${T('تصدير ملف', 'Export file')}</button><button class="bt w" id="impBtn">${T('استيراد ملف', 'Import file')}</button></div>
+    <div class="fl" style="margin-top:14px">${T('المحفوظات', 'Saved')} (${N(l.length)})</div>
+    ${l.length ? l.map((x, i) => `<div class="list-it"><div class="n"><b>${esc(x.name)}</b><small>${esc(new Date(x.at).toLocaleString('ar-IQ'))}</small></div><button class="ib" style="background:var(--teal);width:auto;padding:0 12px" data-open="${i}">${T('فتح', 'Open')}</button><button class="ib" style="background:#c0392b" data-del="${i}">✕</button></div>`).join('') : `<div class="mini">${T('ما كو أوراق محفوظة بعد', 'Nothing saved yet')}</div>`}`);
+  $('#svBtn').onclick = () => { const l2 = savedList(); l2.unshift({name: $('#svName').value || 'ورقة', at: Date.now(), data: JSON.parse(JSON.stringify(S))}); try { setSaved(l2); toast(T('تم الحفظ ✓', 'Saved ✓')); openSave(); } catch (e) { toast('الذاكرة ممتلئة'); } };
+  $('#newBtn').onclick = () => {
+    if (!confirm(T('تبدي ورقة جديدة فارغة؟ (الورقة الحالية تبقى بالتراجع)', 'Start a new empty paper?'))) return;
+    commit(true);
+    const keep = {inst: S.info.inst, school: S.info.school, year: S.info.year, wishes: S.info.wishes, teacher: S.info.teacher};
+    const n = sampleState(); n.info = {...n.info, ...keep, title: '', subject: '', grade: '', note: '', round: '', committee: ''};
+    n.qs = [blk('branches', '', 0, {branches: [blk('essay', '', 0, {space: 1})]})]; n.lang = S.lang; n.logo = S.logo; n.sizes = S.sizes;
+    S = n; commit(true); renderAll(); closeSheet(); showView('info');
+  };
+  $('#expBtn').onclick = exportFile;
+  $('#wordBtn').onclick = () => { closeSheet(); exportWord(); };
+  $('#pdfBtn').onclick = () => { closeSheet(); doPrint(); };
+  $('#impBtn').onclick = () => $('#importFile').click();
+  $$('#sheet [data-open]').forEach(b => b.onclick = () => { commit(true); S = JSON.parse(JSON.stringify(savedList()[+b.dataset.open].data)); commit(true); renderAll(); closeSheet(); toast(T('تم الفتح', 'Opened')); });
+  $$('#sheet [data-del]').forEach(b => b.onclick = () => { if (!confirm(T('حذف؟', 'Delete?'))) return; const l2 = savedList(); l2.splice(+b.dataset.del, 1); setSaved(l2); openSave(); });
+}
+$('#nSave').onclick = openSave;
+
+async function exportFile() {
+  const name = ((S.info.subject || 'exam') + ' ' + (S.info.grade || '')).trim().replace(/[\\/:*?"<>|]/g, '') + '.json';
+  const blob = new Blob([JSON.stringify(S)], {type: 'application/json'});
+  const file = new File([blob], name, {type: 'application/json'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: name}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('#importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const d = JSON.parse(t); if (!d.qs || !d.info) throw 0; commit(true); S = d; S.sel = {q: 0, b: -1}; commit(true); renderAll(); closeSheet(); toast(T('تم الاستيراد', 'Imported')); })
+    .catch(() => toast(T('الملف غير صالح', 'Invalid file')));
+  e.target.value = '';
+};
+
+$('#nSettings').onclick = () => {
+  openSheet(`<h3>${T('الضبط', 'Settings')}<button class="ib" style="background:var(--teal)" onclick="closeSheet()">✕</button></h3>
+  <div class="srow"><b>${T('لغة الورقة', 'Paper language')}</b><button class="pill" id="stLang">${isEn() ? 'English ⇄ عربي' : 'عربي ⇄ English'}</button></div>
+  <div class="srow"><b>${T('الوضع الليلي', 'Dark mode')}</b><button class="tg ${document.body.classList.contains('dark') ? 'on' : ''}" id="stDark"></button></div>
+  <div class="srow"><b>${T('تثبيت التطبيق على الشاشة', 'Install the app')}</b><button class="pill" id="stInst">${T('تثبيت', 'Install')}</button></div>
+  <div class="srow"><b>${T('إعادة الورقة النموذجية', 'Load sample paper')}</b><button class="pill" id="stSample">${T('تحميل', 'Load')}</button></div>
+  <div class="srow"><b>${T('مسح كل البيانات', 'Erase all data')}</b><button class="pill" style="color:#c0392b" id="stWipe">${T('مسح', 'Erase')}</button></div>
+  <div class="mini" style="margin-top:12px;text-align:center">${T('الفنان للأسئلة — تصميم: سجاد الزويني<br>يعمل بدون إنترنت بعد التثبيت', 'Works offline after install')}</div>`);
+  $('#stLang').onclick = () => { toggleLang(); closeSheet(); };
+  $('#stDark').onclick = () => { toggleTheme(); $('#stDark').classList.toggle('on'); };
+  $('#stInst').onclick = () => { closeSheet(); doInstall(); };
+  $('#stSample').onclick = () => { commit(true); const keepLang = S.lang; S = sampleState(); S.lang = keepLang; commit(true); renderAll(); closeSheet(); };
+  $('#stWipe').onclick = () => { if (!confirm(T('متأكد؟ راح تنمسح كل الأوراق المحفوظة', 'Sure? All saved papers will be erased'))) return; localStorage.removeItem('exam_saved'); localStorage.removeItem('exam_current'); S = sampleState(); hist = []; lastSnap = JSON.stringify(S); renderAll(); closeSheet(); };
+};
+
+/* =================== top bar =================== */
+function toggleLang() {
+  S.lang = isEn() ? 'ar' : 'en';
+  if (isEn() && /جمهورية العراق/.test(S.info.inst)) S.info.inst = 'Republic of Iraq\nMinistry of Education\nGeneral Directorate of Education in Basra';
+  else if (!isEn() && /Republic of Iraq/.test(S.info.inst)) S.info.inst = 'جمهورية العراق\nوزارة التربية\nالمديرية العامة للتربية في البصرة';
+  commit(true); applyLang(); renderAll(); toast(isEn() ? 'English paper' : 'ورقة عربية');
+}
+function toggleTheme() { document.body.classList.toggle('dark'); localStorage.setItem('exam_dark', document.body.classList.contains('dark') ? '1' : ''); $('#btnTheme').classList.toggle('on', document.body.classList.contains('dark')); }
+$('#btnLang').onclick = toggleLang;
+$('#btnTheme').onclick = toggleTheme;
+$('#btnUndo').onclick = undo;
+$('#btnShare').onclick = async () => {
+  const url = location.href.split('#')[0];
+  if (navigator.share) { try { await navigator.share({title: 'الفنان للأسئلة', text: 'صمّم ورقتك الامتحانية بسهولة', url}); } catch (e) {} }
+  else { try { await navigator.clipboard.writeText(url); toast('تم نسخ الرابط'); } catch (e) { toast(url); } }
+};
+if (localStorage.getItem('exam_dark')) { document.body.classList.add('dark'); $('#btnTheme').classList.add('on'); }
+
+/* =================== install (PWA) =================== */
+let deferredPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (!isStandalone()) $('#btnInstall').hidden = false; });
+window.addEventListener('appinstalled', () => { $('#btnInstall').hidden = true; toast('تم تثبيت التطبيق ✓'); });
+if (!isStandalone() && isIOS()) $('#btnInstall').hidden = false;
+async function doInstall() {
+  if (isStandalone()) { toast('التطبيق مثبّت أصلاً ✓'); return; }
+  if (deferredPrompt) { deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; deferredPrompt = null; if (r.outcome === 'accepted') $('#btnInstall').hidden = true; return; }
+  if (isIOS()) {
+    openSheet(`<h3>تثبيت على الآيفون<button class="ib" style="background:var(--teal)" onclick="closeSheet()">✕</button></h3>
+      <ol class="ios-steps">
+        <li>افتح الموقع من متصفح <b>Safari</b>.</li>
+        <li>اضغط زر <b>المشاركة</b> <span style="font-size:18px">⬆️</span> بأسفل الشاشة.</li>
+        <li>انزل واختار <b>«إضافة إلى الشاشة الرئيسية»</b> ➕</li>
+        <li>اضغط <b>«إضافة»</b> — راح يطلع التطبيق بأيقونته ويشتغل حتى بدون إنترنت.</li>
+      </ol>`);
+  } else {
+    openSheet(`<h3>تثبيت التطبيق<button class="ib" style="background:var(--teal)" onclick="closeSheet()">✕</button></h3>
+      <ol class="ios-steps"><li>من قائمة المتصفح ⋮ اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>على الكمبيوتر (Chrome / Edge) اضغط أيقونة التثبيت بشريط العنوان.</li></ol>`);
+  }
+}
+$('#btnInstall').onclick = doInstall;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+/* =================== init =================== */
+function renderAll() {
+  applyLang(); renderInfo();
+  if (curView === 'qs') renderQs();
+  if (curView === 'paper') renderPaper();
+}
+renderAll();
+</script>
+</body>
+</html>
