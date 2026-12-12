@@ -848,8 +848,8 @@ $('#btnFrame').onclick = openFrames;
 /* =================== print =================== */
 function doPrint() {
   const pa = $('#printArea');
-  pa.innerHTML = `<div class="paper${isEn() ? ' en' : ''}${framed() ? ' framed' : ''}">${paperHTML()}</div>` +
-'';
+  if (useOwnPdf()) { exportPdf(); return; }
+  pa.innerHTML = `<div class="paper${isEn() ? ' en' : ''}${framed() ? ' framed' : ''}">${paperHTML()}</div>`;
   const p = pa.firstChild;
   pa.style.display = 'block'; pa.style.position = 'absolute'; pa.style.visibility = 'hidden'; pa.style.left = '-9999px';
   fitAuto(p);
@@ -859,6 +859,124 @@ function doPrint() {
   setTimeout(() => { window.print(); document.title = 'الفنان للأسئلة'; }, 150);
 }
 $('#nPrint').onclick = doPrint; $('#btnPrint2').onclick = doPrint;
+
+/* ====== built-in PDF maker (iPhone home-screen app can't use window.print) ====== */
+const useOwnPdf = () => isIOS() && isStandalone();
+let fontCssCache = null;
+const blobToDataURL = b => new Promise((r, j) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = j; f.readAsDataURL(b); });
+async function embeddedFontCss() {
+  if (fontCssCache !== null) return fontCssCache;
+  try {
+    const css = await (await fetch('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap', {mode: 'cors'})).text();
+    const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]))];
+    let out = css;
+    for (const u of urls) {
+      const d = await blobToDataURL(await (await fetch(u, {mode: 'cors'})).blob());
+      out = out.split(u).join(d);
+    }
+    fontCssCache = out;
+  } catch (e) { fontCssCache = ''; }
+  return fontCssCache;
+}
+/* push rows that would be cut by a page edge onto the next page */
+function paginate(p) {
+  if (p.scrollHeight <= PAGE_H + 2) return;
+  const cs = getComputedStyle(p), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+  const sel = '.ph,.pnote,.pname,.pqh,.pbh,.ptf,.pmatch,.plines>div,.pbody>div:not(.plines):not(.pmatch):not(.ptf),.pfoot';
+  const els = [...p.querySelectorAll(sel)];
+  const pos = el => { const pr = p.getBoundingClientRect(), r = el.getBoundingClientRect(); return {top: r.top - pr.top, bot: r.bottom - pr.top, h: r.height}; };
+  let prev = null;
+  for (const el of els) {
+    const {top, bot, h} = pos(el);
+    const k = Math.floor(top / PAGE_H), limit = (k + 1) * PAGE_H - pb;
+    if (bot > limit && h < PAGE_H - pt - pb) {
+      let tgt = el, tTop = top;
+      if (prev && prev.matches('.pqh,.pbh')) {          // take the heading along
+        const pp = pos(prev);
+        if (Math.floor(pp.top / PAGE_H) === k && top - pp.bot < 30) { tgt = prev; tTop = pp.top; }
+      }
+      const push = (k + 1) * PAGE_H + pt - tTop;
+      tgt.style.marginTop = (parseFloat(getComputedStyle(tgt).marginTop) + push) + 'px';
+    }
+    prev = el;
+  }
+}
+function svgImage(svg) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+}
+function buildPdf(jpegs, wpx, hpx) {
+  const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
+  const push = x => { const u = typeof x === 'string' ? enc.encode(x) : x; chunks.push(u); len += u.length; };
+  const n = jpegs.length, W = 595.28, H = 841.89;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj = (id, body) => { offs[id] = len; push(id + ' 0 obj\n'); body(); push('\nendobj\n'); };
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push(`<< /Type /Pages /Count ${n} /Kids [${jpegs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ')}] >>`));
+  jpegs.forEach((jp, i) => {
+    const pg = 3 + i * 3, ct = pg + 1, im = pg + 2, cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(pg, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    obj(ct, () => push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(im, () => { push(`<< /Type /XObject /Subtype /Image /Width ${wpx} /Height ${hpx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jp.length} >>\nstream\n`); push(jp); push('\nendstream'); });
+  });
+  const total = 3 + n * 3, xref = len;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(chunks, {type: 'application/pdf'});
+}
+let pdfBusy = false;
+async function makePdfBlob() {
+  const SC = 3, PW = 794, PH = PAGE_H;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-20000px;top:0;width:794px;visibility:hidden';
+  host.innerHTML = `<div class="paper${isEn() ? ' en' : ''}${framed() ? ' framed' : ''}">${paperHTML()}</div>`;
+  document.body.appendChild(host);
+  const p = host.firstChild;
+  try {
+    fitAuto(p); paginate(p); addFrameOverlays(p);
+    const pages = Math.max(1, Math.ceil((p.scrollHeight - 4) / PH));
+    p.style.minHeight = (pages * PH) + 'px';
+    const fontCss = await embeddedFontCss();
+    const appCss = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+    const xesc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const paperXml = new XMLSerializer().serializeToString(p);
+    const out = [];
+    const cv = document.createElement('canvas'); cv.width = PW * SC; cv.height = PH * SC;
+    const cx = cv.getContext('2d');
+    for (let i = 0; i < pages; i++) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PW * SC}" height="${PH * SC}" viewBox="0 0 ${PW} ${PH}"><foreignObject x="0" y="0" width="${PW}" height="${PH}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${PW}px;height:${PH}px;overflow:hidden;background:#fff"><style>${xesc(fontCss + '\n' + appCss)}</style><div style="transform:translateY(${-i * PH}px)">${paperXml}</div></div></foreignObject></svg>`;
+      const im = await svgImage(svg);
+      // Safari sometimes paints fonts/images late: draw, wait, draw again
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+      await new Promise(r => setTimeout(r, 250));
+      cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+      const jb = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
+      out.push(new Uint8Array(await jb.arrayBuffer()));
+    }
+    return buildPdf(out, cv.width, cv.height);
+  } finally { host.remove(); }
+}
+async function exportPdf() {
+  if (pdfBusy) return; pdfBusy = true;
+  try {
+    toast(T('جاري تجهيز ملف PDF...', 'Building PDF...'));
+    const blob = await makePdfBlob();
+    const name = ((S.info.subject || 'exam') + ' ' + (S.info.grade || '') + ' ' + (S.info.title || '')).trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ') + '.pdf';
+    const file = new File([blob], name, {type: 'application/pdf'});
+    const url = URL.createObjectURL(blob);
+    openSheet(`<h3>${T('ملف PDF جاهز ✓', 'PDF ready ✓')}<button class="ib" style="background:var(--teal)" onclick="closeSheet()">✕</button></h3>
+      <div class="mini" style="text-align:center;margin-bottom:10px">${esc(name)}</div>
+      <div class="btns"><button class="bt t" id="pdfShare">📤 ${T('مشاركة / طباعة / حفظ', 'Share / Print / Save')}</button></div>
+      <div class="btns"><a class="bt w" id="pdfOpen" href="${url}" download="${esc(name)}" target="_blank" style="display:grid;place-items:center;text-decoration:none">${T('فتح الملف', 'Open file')}</a></div>
+      <div class="mini" style="text-align:center;margin-top:8px">${T('من المشاركة اختار «طباعة» أو «حفظ في الملفات»', 'Choose Print or Save to Files from the share menu')}</div>`);
+    $('#pdfShare').onclick = async () => {
+      if (navigator.canShare && navigator.canShare({files: [file]})) {
+        try { await navigator.share({files: [file], title: name}); } catch (e) { if (e.name !== 'AbortError') $('#pdfOpen').click(); }
+      } else $('#pdfOpen').click();
+    };
+  } catch (e) { console.error(e); toast(T('صار خطأ بتجهيز PDF — جرّب Word', 'PDF failed — try Word')); }
+  finally { pdfBusy = false; }
+}
 
 /* =================== Word (.docx) export =================== */
 const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
